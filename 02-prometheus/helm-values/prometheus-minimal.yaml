@@ -1,0 +1,65 @@
+# Prometheus - Configuration minimale pour le lab
+# Chart: prometheus-community/prometheus
+
+server:
+  persistentVolume:
+    enabled: true
+    size: 8Gi
+
+  retention: "7d"
+
+  service:
+    type: NodePort
+    nodePort: 30090
+
+# Scrape configs additionnels (niveau racine)
+extraScrapeConfigs: |
+  # OpenTelemetry Collector - reçoit les métriques OTLP des services OTel Demo
+  # NOTE: Le Collector est déployé dans otel-demo (même namespace que l'app)
+  # Port 8889 = métriques applicatives exportées (otel_*)
+  # Port 8888 = métriques internes du Collector lui-même
+  - job_name: 'otel-collector'
+    static_configs:
+      - targets: ['otel-collector.otel-demo.svc.cluster.local:8889']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Pods avec annotations prometheus.io/scrape
+  - job_name: 'kubernetes-pods-annotations'
+    kubernetes_sd_configs:
+      - role: pod
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: true
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        action: replace
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - action: labelmap
+        regex: __meta_kubernetes_pod_label_(.+)
+      - source_labels: [__meta_kubernetes_namespace]
+        action: replace
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        action: replace
+        target_label: pod
+
+alertmanager:
+  enabled: false  # On l'active dans le module 04
+
+pushgateway:
+  enabled: false
+
+# Node Exporter pour métriques système
+nodeExporter:
+  enabled: true
+
+# kube-state-metrics pour métriques Kubernetes
+kubeStateMetrics:
+  enabled: true

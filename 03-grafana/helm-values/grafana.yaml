@@ -1,0 +1,52 @@
+# Grafana - Configuration pour le lab
+# Chart: grafana/grafana
+
+# Credentials pour le lab (en production: utilisez un Secret Kubernetes)
+adminUser: admin
+adminPassword: admin
+
+service:
+  type: NodePort
+  nodePort: 30030
+
+persistence:
+  enabled: true
+  size: 1Gi
+
+# Datasources configurées automatiquement
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        # URL avec port explicite pour le dépannage
+        url: http://prometheus-server.observability.svc.cluster.local:80
+        access: proxy
+        isDefault: true
+        editable: false
+
+# Dashboards providers
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+# Dashboards à importer automatiquement
+# NOTE: Certains dashboards communautaires nécessitent kube-prometheus-stack
+# et peuvent afficher "No data" avec notre stack prometheus-community/prometheus
+dashboards:
+  default:
+    # Node Exporter Full - très compatible avec notre stack
+    node-exporter:
+      gnetId: 1860
+      revision: 37
+      datasource: Prometheus

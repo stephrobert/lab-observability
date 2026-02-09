@@ -1,0 +1,132 @@
+# Prometheus - Activation Alertmanager
+# À appliquer après le module 03
+
+alertmanager:
+  enabled: true
+
+  persistence:
+    enabled: true
+    size: 2Gi
+
+  service:
+    type: NodePort
+    nodePort: 30093
+
+  # Configuration de base
+  config:
+    global:
+      resolve_timeout: 5m
+
+    route:
+      group_by: ['alertname', 'severity']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: 'default'
+      routes:
+        - match:
+            severity: critical
+          receiver: 'critical'
+
+    receivers:
+      - name: 'default'
+        # Webhook de test - utilisez webhook.site pour voir les alertes
+        # 1. Allez sur https://webhook.site
+        # 2. Copiez l'URL unique générée
+        # 3. Remplacez l'URL ci-dessous
+        webhook_configs:
+          - url: 'https://webhook.site/VOTRE-UUID-UNIQUE'
+            send_resolved: true
+
+      - name: 'critical'
+        webhook_configs:
+          - url: 'https://webhook.site/VOTRE-UUID-UNIQUE'
+            send_resolved: true
+
+# Règles d'alerte de base
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      # ============================================
+      # Règles d'infrastructure
+      # ============================================
+      - name: infrastructure
+        rules:
+          - alert: TargetDown
+            expr: up == 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Target {{ $labels.job }}/{{ $labels.instance }} is down"
+              description: "The target {{ $labels.instance }} has been down for more than 2 minutes."
+
+          - alert: HighMemoryUsage
+            # Expression calculée en pourcentage (0-100)
+            expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Memory usage above 85% on {{ $labels.instance }}"
+              description: "Memory usage is {{ $value | printf \"%.1f\" }}% for more than 5 minutes."
+
+          - alert: HighCPUUsage
+            expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "CPU usage above 80% on {{ $labels.instance }}"
+              description: "CPU usage is {{ $value | printf \"%.1f\" }}% for more than 5 minutes."
+
+      # ============================================
+      # Règles applicatives OTel Demo
+      # NOTE: Les métriques sont préfixées "otel_" car exportées par le Collector
+      # ============================================
+      - name: otel-demo-application
+        rules:
+          - alert: OtelCollectorDown
+            expr: up{job="otel-collector"} == 0
+            for: 2m
+            labels:
+              severity: critical
+              team: platform
+            annotations:
+              summary: "OpenTelemetry Collector is down"
+              description: "The Collector is not responding. Application metrics are missing."
+
+          - alert: HighLatency
+            expr: |
+              histogram_quantile(0.99,
+                sum by (service_name, le) (
+                  rate(otel_http_server_duration_seconds_bucket[5m])
+                )
+              ) > 0.5
+            for: 5m
+            labels:
+              severity: warning
+              team: backend
+            annotations:
+              summary: "P99 latency above 500ms for {{ $labels.service_name }}"
+              description: "Current P99: {{ $value | printf \"%.3f\" }}s"
+
+          - alert: HighErrorRate
+            # Taux d'erreur calculé en pourcentage
+            expr: |
+              (
+                sum by (service_name) (
+                  rate(otel_http_server_duration_seconds_count{http_status_code=~"5.."}[5m])
+                )
+                /
+                sum by (service_name) (
+                  rate(otel_http_server_duration_seconds_count[5m])
+                )
+              ) * 100 > 1
+            for: 5m
+            labels:
+              severity: critical
+              team: backend
+            annotations:
+              summary: "Error rate above 1% for {{ $labels.service_name }}"
+              description: "Current error rate: {{ $value | printf \"%.2f\" }}%"
