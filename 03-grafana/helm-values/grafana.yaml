@@ -26,6 +26,13 @@ datasources:
         isDefault: true
         editable: false
 
+      - name: Loki
+        type: loki
+        url: http://loki.observability.svc.cluster.local:3100
+        access: proxy
+        isDefault: false
+        editable: false
+
 # Dashboards providers
 dashboardProviders:
   dashboardproviders.yaml:
