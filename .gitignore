@@ -1,0 +1,32 @@
+# Fichiers temporaires helm
+charts/
+*.tgz
+
+# Fichiers kubernetes générés
+*.kubeconfig
+*.kube/
+
+# Secrets et credentials
+secrets/
+*.secret
+*.pem
+*.key
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+*~
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Fichiers temporaires
+tmp/
+temp/

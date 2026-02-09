@@ -1,5 +1,8 @@
 # Lab Observabilité Kubernetes
 
+[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Soutenir-ff5f5f?logo=ko-fi)](https://ko-fi.com/stephanerobert89902)
+
 Formation complète **observabilité sur Kubernetes** — de l'installation Minikube à la plateforme de production.
 
 ## Objectif
@@ -48,9 +51,6 @@ lab-observability/
 ├── 03-grafana/         # Dashboards + provisioning
 ├── 04-alerting/        # Alertmanager + règles
 ├── 05-loki/            # Logs + Promtail + LogQL
-├── 06-tempo/           # Traces + OpenTelemetry Collector
-├── 07-correlation/     # Métriques ↔ Logs ↔ Traces
-├── 08-production/      # HA, storage, RBAC, GitOps
 └── scripts/            # Utilitaires
 ```
 
@@ -68,11 +68,8 @@ Chaque dossier correspond à un module de la formation :
 | 03 | Grafana dashboards | 60 min |
 | 04 | Alerting | 45 min |
 | 05 | Loki & logs | 60 min |
-| 06 | Tempo & traces | 45 min |
-| 07 | Corrélation | 30 min |
-| 08 | Production | 60 min |
 
-**Total : ~7h30 de formation**
+**Total : ~5h de formation**
 
 ## Application démo
 
@@ -113,6 +110,22 @@ kubectl delete ns observability otel-demo
 minikube delete
 ```
 
+## Contribuer
+
+Les contributions sont les bienvenues ! Consultez le [guide de contribution](contributing.md) pour plus de détails.
+
+## Soutenir le projet
+
+Si ce projet vous est utile, vous pouvez me soutenir sur [Ko-fi](https://ko-fi.com/stephanerobert89902).
+
 ## Licence
 
-MIT
+Ce projet est sous licence [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE).
+
+Vous êtes libre de :
+- **Partager** — copier et redistribuer le contenu
+- **Adapter** — transformer et créer à partir du contenu
+
+Sous les conditions suivantes :
+- **Attribution** — Vous devez créditer l'auteur
+- **Partage dans les mêmes conditions** — Si vous transformez ce contenu, vous devez le distribuer sous la même licence
