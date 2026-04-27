@@ -40,12 +40,16 @@ dashboardProviders:
     providers:
       - name: 'default'
         orgId: 1
-        folder: ''
+        folder: 'Provisioned'
         type: file
-        disableDeletion: false
-        editable: true
+        disableDeletion: true
+        updateIntervalSeconds: 30
         options:
           path: /var/lib/grafana/dashboards/default
+
+          
+dashboardsConfigMaps:
+  default: "grafana-dashboard-prometheus-self"          
 
 # Dashboards à importer automatiquement
 # NOTE: Certains dashboards communautaires nécessitent kube-prometheus-stack
