@@ -53,13 +53,15 @@ extraScrapeConfigs: |
 alertmanager:
   enabled: false  # On l'active dans le module 04
 
-pushgateway:
+# Les clés portent le nom exact des sous-charts (chart 31.x).
+# Pas utilisé dans ce lab
+prometheus-pushgateway:
   enabled: false
 
 # Node Exporter pour métriques système
-nodeExporter:
+prometheus-node-exporter:
   enabled: true
 
 # kube-state-metrics pour métriques Kubernetes
-kubeStateMetrics:
+kube-state-metrics:
   enabled: true
