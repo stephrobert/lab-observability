@@ -25,10 +25,11 @@ config:
         http:
           endpoint: 0.0.0.0:4318
 
+  # Aucun pipeline n'utilise le processeur batch : il est déprécié depuis
+  # le Collector 0.167.0, et inutile ici, puisque prometheus et debug
+  # n'envoient rien sur le réseau. Le chart déclare encore `batch: {}` dans
+  # la configuration générée ; sans pipeline qui le cite, il ne démarre pas.
   processors:
-    batch:
-      timeout: 10s
-      send_batch_size: 1024
     memory_limiter:
       check_interval: 1s
       limit_mib: 512
@@ -58,15 +59,15 @@ config:
     pipelines:
       metrics:
         receivers: [otlp]
-        processors: [memory_limiter, batch]
+        processors: [memory_limiter]
         exporters: [prometheus, debug]
       traces:
         receivers: [otlp]
-        processors: [memory_limiter, batch]
+        processors: [memory_limiter]
         exporters: [debug]
       logs:
         receivers: [otlp]
-        processors: [memory_limiter, batch]
+        processors: [memory_limiter]
         exporters: [debug]
 
 # Ports à exposer
