@@ -18,7 +18,7 @@ check_command() {
 ERRORS=0
 
 check_command "minikube" "minikube version" || ERRORS=$((ERRORS+1))
-check_command "kubectl" "kubectl version --client --short" || ERRORS=$((ERRORS+1))
+check_command "kubectl" "kubectl version --client" || ERRORS=$((ERRORS+1))
 check_command "helm" "helm version --short" || ERRORS=$((ERRORS+1))
 check_command "docker" "docker --version" || ERRORS=$((ERRORS+1))
 
@@ -28,10 +28,11 @@ echo "=== Vérification des ressources ==="
 # Vérifier la RAM disponible
 if command -v free &> /dev/null; then
     TOTAL_RAM=$(free -g | awk '/^Mem:/{print $2}')
-    if [ "$TOTAL_RAM" -ge 8 ]; then
-        echo "✅ RAM : ${TOTAL_RAM} Go disponibles"
+    # minikube démarre avec 10 Go : il faut de la marge pour le poste.
+    if [ "$TOTAL_RAM" -ge 12 ]; then
+        echo "✅ RAM : ${TOTAL_RAM} Go au total"
     else
-        echo "⚠️  RAM : ${TOTAL_RAM} Go (8 Go recommandés)"
+        echo "⚠️  RAM : ${TOTAL_RAM} Go au total (12 Go recommandés, dont 10 pour minikube)"
     fi
 fi
 
@@ -40,7 +41,7 @@ if [ $ERRORS -eq 0 ]; then
     echo "✅ Tous les prérequis sont satisfaits !"
     echo
     echo "Prochaine étape :"
-    echo "  minikube start --memory=8192 --cpus=4 --driver=docker"
+    echo "  minikube start --memory=10240 --cpus=4 --driver=docker"
 else
     echo "❌ $ERRORS prérequis manquant(s)"
     echo

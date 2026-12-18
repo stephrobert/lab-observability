@@ -1,5 +1,6 @@
 # OpenTelemetry Demo - Helm values pour le lab
 # https://github.com/open-telemetry/opentelemetry-helm-charts
+# Testé avec le chart open-telemetry/opentelemetry-demo 0.43.1 (--version 0.43.1).
 
 # Désactiver les composants d'observabilité intégrés
 # On les installe nous-mêmes dans les modules suivants
