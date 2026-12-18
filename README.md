@@ -58,7 +58,7 @@ lab-observability/
 
 Chaque dossier correspond à un module de la formation :
 
-👉 **https://blog.stephane-robert.info/docs/observabilite/labs/**
+👉 **https://www.stephane-robert.info/docs/observabilite/labs/**
 
 | Module | Contenu | Durée |
 |--------|---------|-------|
