@@ -92,11 +92,10 @@ service:
   enabled: true
   type: ClusterIP
 
-# Annotations pour que Prometheus scrape le collector
-podAnnotations:
-  prometheus.io/scrape: "true"
-  prometheus.io/port: "8889"
-  prometheus.io/path: "/metrics"
+# Pas d'annotation prometheus.io/scrape : Prometheus scrape déjà le
+# Collector par le job statique `otel-collector` (module 02). Avec les
+# annotations, le job kubernetes-pods le scrapait une seconde fois et
+# chaque série otel_* existait en double.
 
 resources:
   limits:
